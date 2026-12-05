@@ -1,0 +1,92 @@
+# cairn-map
+
+Reads hexagonal knowledge maps drawn by several groups plus free-lists from
+participants, and writes a per-term neighborhood JSON: each term's salience tier and
+each link's role (consensus, bridge, contested, …), with null-model z-scores.
+
+## Run
+
+```bash
+uv run cairn-map --edges edges.csv --freelists lists.csv -o roles.json
+uv run cairn-map --hive project.hive.json --freelists lists.csv -o roles.json
+uv run cairn-map --edges edges.csv --freelists lists.csv -f okf -o bundle/      # Open Knowledge Format
+uv run cairn-map --edges edges.csv --freelists lists.csv -f turtle -o map.ttl    # RDF (or -f jsonld)
+```
+
+Options: `-f/--format json|okf|turtle|jsonld` (json), `--base-iri` (RDF only), `--crosswalk`, `--iterations` (1000), `--seed` (0), `--flow-sign magnitude|positive_only`,
+`--high` / `--low` percentile thresholds (75 / 25), `--max-neighbors` (8).
+
+## Inputs
+
+| File | Columns | Notes |
+|---|---|---|
+| edges | `group_id, from, to[, sign]` | One row per tile adjacency. `sign`: `+`/`-`/`1`/`-1`; blank = unlabeled. Undirected. |
+| crosswalk (optional) | `term, canonical` | Merges variants. Blank `canonical` drops the term. |
+| free-lists | `participant_id, rank, item` | Rank 1 = first recalled. |
+| hive export | Apiary Hive `apiary-hive-provenance` JSON | Replaces edges + crosswalk: uses `raw_edges` and bundle decisions. |
+
+All terms are matched case- and whitespace-insensitively (NFKC, lowercased).
+
+## Output
+
+```text
+run          inputs (sha256), params, counts
+  projection what merging the groups' maps dropped or changed: direction, ignored weights,
+             merged variants, dropped terms and edges, collapsed free-list items, hidden neighbors
+nodes        per term: tier, Smith's S, ranked neighbors (role, sign, votes, groups, flow, overlap, z), absences
+links        every consolidated link (uncapped), same fields, with per-group signs
+groups       each group's map as drawn: canonical edges, each with the raw edges it came from
+```
+
+Every neighbor lists the `groups` that drew it, so any consolidated link can be traced back to
+the maps in `groups`. Roles describe the merged graph only; within a single map, structure is
+fixed by tile layout, so no per-group flow or overlap is reported.
+
+## Knowledge graph exports
+
+### `-f okf -o DIR`
+
+Writes an [Open Knowledge Format](https://github.com/GoogleCloudPlatform/knowledge-catalog/blob/main/okf/SPEC.md)
+v0.2 bundle: `index.md`, `log.md`, `semantic-map.md` (every connection with `connection_score`, role and
+per-group signs in its frontmatter), and one `concepts/<term>.md` per term with `salience_score` (Smith's S)
+and links to its neighbors. Every document is `status: draft` with no `verified` entry, so it stays a
+computed draft until someone reviews it. The directory must be new or empty.
+
+- `salience_score`: Smith's S; null for terms found only in the maps.
+- `connection_score`: share of groups that placed the two terms on adjacent hexagons.
+
+### `-f turtle` / `-f jsonld`
+
+The same graph as RDF, in either serialization. Reuses SKOS (`skos:Concept`, `skos:prefLabel`,
+`skos:altLabel` for merged variants, `skos:related` between adjacent terms), PROV-O (the run, its
+inputs with sha256, the groups as agents) and DCTerms. A small `cm:` vocabulary covers the rest:
+each connection is a `cm:Connection` with two `cm:endpoint`s, a `cm:role`, `cm:connectionScore`,
+z-scores, and one `cm:GroupSign` per group that drew it. Parameters and the projection block are
+`rdf:JSON` literals on the run. Set `--base-iri` to a namespace you control; the default is a placeholder.
+
+The `cm:` terms are defined in [`vocab/cairn-map.ttl`](vocab/cairn-map.ttl): labels, definitions,
+domains and ranges, role precedence. It is deliberately light OWL, with no class axioms, because roles
+and tiers are relative per-run measurements rather than facts to reason from. Its namespace
+(`https://w3id.org/cairn-map/vocab#`) is a placeholder until registered.
+
+```sparql
+SELECT ?a ?b WHERE { ?c cm:role cm:ContestedAcrossGroups ; cm:endpoint ?x, ?y .
+                     ?x skos:prefLabel ?a . ?y skos:prefLabel ?b . FILTER(STR(?a) < STR(?b)) }
+```
+
+## Method
+
+1. **Consolidate** groups' maps into one undirected graph; consensus weight = number of groups drawing a pair.
+2. **Smith's S** per free-list item. Terms only in maps are `dialogically_surfaced`.
+3. **Edge flow**: current-flow betweenness, per connected component. **Neighborhood overlap**
+   (Onnela et al. 2007): |N(i)∩N(j)| / (|N(i)∪N(j)| − 2).
+4. **Null model**: permute term labels within each group's own map, re-consolidate, recompute;
+   z-scores per pair. Within one map, layout fixes structure — meaning shows up only across groups.
+5. **Roles**, first match wins: `contested_across_groups` / `contested_by_bundling`,
+   `bedrock_consensus`, `epistemic_bridge`, `catalytic_link`, `local_anchor`, `peripheral_link`.
+
+## Test
+
+```bash
+uv run pytest
+```

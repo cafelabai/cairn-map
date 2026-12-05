@@ -1,0 +1,271 @@
+# cairn-map vocabulary (cm:)
+#
+# Defines the terms cairn-map's RDF export uses that SKOS, PROV-O and DCTerms don't cover.
+# Deliberately light: labels, definitions, domains and ranges, and no class axioms or
+# cardinality restrictions. Roles and tiers are relative, per-run measurements, not logical
+# facts a reasoner should build on. To check data against rules, use SHACL, not OWL.
+#
+# The namespace is a placeholder until it is registered (e.g. at w3id.org).
+
+@prefix cm:      <https://w3id.org/cairn-map/vocab#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix owl:     <http://www.w3.org/2002/07/owl#> .
+@prefix prov:    <http://www.w3.org/ns/prov#> .
+@prefix rdf:     <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos:    <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+
+<https://w3id.org/cairn-map/vocab>
+    a owl:Ontology ;
+    dcterms:title "cairn-map vocabulary"@en ;
+    dcterms:description "Terms for consolidated semantic maps built from groups' hexagonal knowledge maps and participants' free-lists: salience tiers, connection roles, scores, and the sign each group gave a connection."@en ;
+    owl:versionInfo "0.1.0" ;
+    rdfs:seeAlso <http://www.w3.org/2004/02/skos/core>, <http://www.w3.org/ns/prov> .
+
+# --- classes -------------------------------------------------------------------
+
+cm:Connection
+    a owl:Class ;
+    rdfs:subClassOf prov:Entity ;
+    rdfs:label "Connection"@en ;
+    rdfs:comment "An undirected adjacency between two terms in the consolidated map, with the scores and role computed for it. Its two terms are its cm:endpoint values; skos:related gives the plain term-to-term link."@en ;
+    rdfs:isDefinedBy <https://w3id.org/cairn-map/vocab> .
+
+cm:GroupSign
+    a owl:Class ;
+    rdfs:label "Group sign"@en ;
+    rdfs:comment "The sign one group gave a connection. Kept per group so that disagreement between groups is recorded as separate attributed statements, not as a contradiction."@en ;
+    rdfs:isDefinedBy <https://w3id.org/cairn-map/vocab> .
+
+cm:Group
+    a owl:Class ;
+    rdfs:subClassOf prov:Agent ;
+    rdfs:label "Group"@en ;
+    rdfs:comment "A group that built one of the hexagonal maps the consolidated map draws on."@en ;
+    rdfs:isDefinedBy <https://w3id.org/cairn-map/vocab> .
+
+cm:Role
+    a owl:Class ;
+    rdfs:label "Connection role"@en ;
+    rdfs:comment "The single role assigned to a connection: the first, in cm:precedence order, whose conditions it meets. Roles are relative to one consolidated map and its thresholds."@en ;
+    rdfs:isDefinedBy <https://w3id.org/cairn-map/vocab> .
+
+cm:Tier
+    a owl:Class ;
+    rdfs:label "Salience tier"@en ;
+    rdfs:comment "A term's band of free-list salience (Smith's S), by percentile within one run, or that it appears in no free-list."@en ;
+    rdfs:isDefinedBy <https://w3id.org/cairn-map/vocab> .
+
+# --- roles ---------------------------------------------------------------------
+
+cm:ContestedAcrossGroups
+    a cm:Role, owl:NamedIndividual ;
+    rdfs:label "contested across groups"@en ;
+    rdfs:comment "Different groups gave the same pair of terms opposite signs."@en ;
+    cm:precedence 1 .
+
+cm:ContestedByBundling
+    a cm:Role, owl:NamedIndividual ;
+    rdfs:label "contested by bundling"@en ;
+    rdfs:comment "Opposite signs appear only because merging variant terms combined different pairs. The bundles involved are listed with cm:reviewBundle."@en ;
+    cm:precedence 2 .
+
+cm:BedrockConsensus
+    a cm:Role, owl:NamedIndividual ;
+    rdfs:label "bedrock consensus"@en ;
+    rdfs:comment "High neighborhood overlap and high flow, between two widely recalled terms."@en ;
+    cm:precedence 3 .
+
+cm:EpistemicBridge
+    a cm:Role, owl:NamedIndividual ;
+    rdfs:label "epistemic bridge"@en ;
+    rdfs:comment "Low neighborhood overlap and high flow: it connects areas of the map that otherwise share little."@en ;
+    cm:precedence 4 .
+
+cm:CatalyticLink
+    a cm:Role, owl:NamedIndividual ;
+    rdfs:label "catalytic link"@en ;
+    rdfs:comment "High flow with at least one endpoint rarely recalled or found only in the maps."@en ;
+    cm:precedence 5 .
+
+cm:LocalAnchor
+    a cm:Role, owl:NamedIndividual ;
+    rdfs:label "local anchor"@en ;
+    rdfs:comment "High neighborhood overlap and low flow: it holds a tight cluster together without routing much between areas."@en ;
+    cm:precedence 6 .
+
+cm:PeripheralLink
+    a cm:Role, owl:NamedIndividual ;
+    rdfs:label "peripheral link"@en ;
+    rdfs:comment "Meets none of the other roles' conditions. It means no distinctive pattern, not unimportant."@en ;
+    cm:precedence 7 .
+
+# --- tiers ---------------------------------------------------------------------
+
+cm:WidelyRecalled
+    a cm:Tier, owl:NamedIndividual ;
+    rdfs:label "widely recalled"@en ;
+    rdfs:comment "Smith's S at or above the run's high percentile (default 75th)."@en .
+
+cm:EstablishedPractice
+    a cm:Tier, owl:NamedIndividual ;
+    rdfs:label "established practice"@en ;
+    rdfs:comment "Smith's S between the run's low and high percentiles."@en .
+
+cm:EmergentOrNiche
+    a cm:Tier, owl:NamedIndividual ;
+    rdfs:label "emergent or niche"@en ;
+    rdfs:comment "Smith's S at or below the run's low percentile (default 25th)."@en .
+
+cm:DialogicallySurfaced
+    a cm:Tier, owl:NamedIndividual ;
+    rdfs:label "dialogically surfaced"@en ;
+    rdfs:comment "Placed in the groups' maps but named in no free-list: surfaced in dialogue rather than recall. Has no Smith's S."@en .
+
+# --- object properties ---------------------------------------------------------
+
+cm:endpoint
+    a owl:ObjectProperty ;
+    rdfs:label "endpoint"@en ;
+    rdfs:comment "One of the two terms a connection joins. Every connection has exactly two."@en ;
+    rdfs:domain cm:Connection ;
+    rdfs:range skos:Concept .
+
+cm:role
+    a owl:ObjectProperty ;
+    rdfs:label "role"@en ;
+    rdfs:domain cm:Connection ;
+    rdfs:range cm:Role .
+
+cm:tier
+    a owl:ObjectProperty ;
+    rdfs:label "tier"@en ;
+    rdfs:domain skos:Concept ;
+    rdfs:range cm:Tier .
+
+cm:groupSign
+    a owl:ObjectProperty ;
+    rdfs:label "group sign"@en ;
+    rdfs:comment "The sign one group gave this connection."@en ;
+    rdfs:domain cm:Connection ;
+    rdfs:range cm:GroupSign .
+
+cm:group
+    a owl:ObjectProperty ;
+    rdfs:label "group"@en ;
+    rdfs:domain cm:GroupSign ;
+    rdfs:range cm:Group .
+
+cm:drawnBy
+    a owl:ObjectProperty ;
+    rdfs:label "drawn by"@en ;
+    rdfs:comment "A group that placed the connection's two terms on adjacent hexagons."@en ;
+    rdfs:domain cm:Connection ;
+    rdfs:range cm:Group .
+
+cm:absentNeighbor
+    a owl:ObjectProperty ;
+    rdfs:label "absent neighbor"@en ;
+    rdfs:comment "A widely recalled term that no group placed next to this one. Records an absence in the maps, not a claim that the terms are unrelated."@en ;
+    rdfs:domain skos:Concept ;
+    rdfs:range skos:Concept .
+
+cm:reviewBundle
+    a owl:ObjectProperty ;
+    rdfs:label "review bundle"@en ;
+    rdfs:comment "A merged term whose bundling produced this connection's contested signs."@en ;
+    rdfs:domain cm:Connection ;
+    rdfs:range skos:Concept .
+
+# --- datatype properties ---------------------------------------------------------
+
+cm:sign
+    a owl:DatatypeProperty ;
+    rdfs:label "sign"@en ;
+    rdfs:comment "\"+\", \"-\", \"±\" (both, after bundling or a tie), or \"unlabeled\". On a connection: the majority of groups' labeled signs. On a group sign: that group's."@en ;
+    rdfs:range xsd:string .
+
+cm:connectionScore
+    a owl:DatatypeProperty ;
+    rdfs:label "connection score"@en ;
+    rdfs:comment "Share of groups that placed the two terms on adjacent hexagons (0 to 1)."@en ;
+    rdfs:domain cm:Connection ;
+    rdfs:range xsd:double .
+
+cm:groupCount
+    a owl:DatatypeProperty ;
+    rdfs:label "group count"@en ;
+    rdfs:comment "Number of groups that drew the connection."@en ;
+    rdfs:domain cm:Connection ;
+    rdfs:range xsd:integer .
+
+cm:flowPercentile
+    a owl:DatatypeProperty ;
+    rdfs:label "flow percentile"@en ;
+    rdfs:comment "Percent of connections in the map whose current-flow betweenness is at or below this one's."@en ;
+    rdfs:domain cm:Connection ;
+    rdfs:range xsd:integer .
+
+cm:overlapPercentile
+    a owl:DatatypeProperty ;
+    rdfs:label "overlap percentile"@en ;
+    rdfs:comment "Percent of connections whose neighborhood overlap (Onnela et al. 2007) is at or below this one's."@en ;
+    rdfs:domain cm:Connection ;
+    rdfs:range xsd:integer .
+
+cm:flowZ
+    a owl:DatatypeProperty ;
+    rdfs:label "flow z-score"@en ;
+    rdfs:comment "Flow compared with maps whose labels were shuffled within each group's own layout. Absent when the shuffles show no spread."@en ;
+    rdfs:domain cm:Connection ;
+    rdfs:range xsd:double .
+
+cm:overlapZ
+    a owl:DatatypeProperty ;
+    rdfs:label "overlap z-score"@en ;
+    rdfs:comment "Neighborhood overlap compared with the same label-shuffle null model as cm:flowZ."@en ;
+    rdfs:domain cm:Connection ;
+    rdfs:range xsd:double .
+
+cm:basis
+    a owl:DatatypeProperty ;
+    rdfs:label "basis"@en ;
+    rdfs:comment "What the connection rests on, e.g. \"shared-hexagon-edge\"."@en ;
+    rdfs:domain cm:Connection ;
+    rdfs:range xsd:string .
+
+cm:salienceScore
+    a owl:DatatypeProperty ;
+    rdfs:label "salience score"@en ;
+    rdfs:comment "Smith's S: how often and how early the term was named across free-lists (0 to 1)."@en ;
+    rdfs:domain skos:Concept ;
+    rdfs:range xsd:double .
+
+cm:precedence
+    a owl:DatatypeProperty ;
+    rdfs:label "precedence"@en ;
+    rdfs:comment "Order in which roles are checked; lower is checked first."@en ;
+    rdfs:domain cm:Role ;
+    rdfs:range xsd:integer .
+
+cm:sha256
+    a owl:DatatypeProperty ;
+    rdfs:label "SHA-256"@en ;
+    rdfs:comment "SHA-256 hash of an input file, in hex."@en ;
+    rdfs:domain prov:Entity ;
+    rdfs:range xsd:string .
+
+cm:parameters
+    a owl:DatatypeProperty ;
+    rdfs:label "parameters"@en ;
+    rdfs:comment "The run's settings (iterations, seed, thresholds) as JSON."@en ;
+    rdfs:domain prov:Activity ;
+    rdfs:range rdf:JSON .
+
+cm:projection
+    a owl:DatatypeProperty ;
+    rdfs:label "projection"@en ;
+    rdfs:comment "What merging the groups' maps dropped or changed (direction, weights, merged variants, dropped terms and edges), as JSON."@en ;
+    rdfs:domain prov:Activity ;
+    rdfs:range rdf:JSON .
