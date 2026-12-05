@@ -1,0 +1,16 @@
+group_id,from,to,sign
+A,trust,care,+
+A,trust,listen,+
+A,care,listen,+
+A,listen,land,+
+A,land,kin,+
+B,trust,care,+
+B,care,kin,+
+B,kin,land,+
+B,trust,money,-
+B,care,listen,+
+C,trust,care,-
+C,care,Listening,+
+C,Listening,kin,
+C,money,power,+
+C,trust,money,-

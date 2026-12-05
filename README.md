@@ -1,8 +1,13 @@
+<p align="center">
+  <img src="docs/logo.png" alt="cairn-map logo: a cairn of six flat grey stones, the third from the top purple" width="160">
+</p>
+
 # cairn-map
 
 Reads hexagonal knowledge maps drawn by several groups plus free-lists from
-participants, and writes a per-term neighborhood JSON: each term's salience tier and
-each link's role (consensus, bridge, contested, …), with null-model z-scores.
+participants, and writes each term's salience tier and each link's role (consensus,
+bridge, contested, …), with null-model z-scores, as JSON, an Open Knowledge Format
+bundle, or RDF.
 
 ## Run
 
@@ -12,6 +17,8 @@ uv run cairn-map --hive project.hive.json --freelists lists.csv -o roles.json
 uv run cairn-map --edges edges.csv --freelists lists.csv -f okf -o bundle/      # Open Knowledge Format
 uv run cairn-map --edges edges.csv --freelists lists.csv -f turtle -o map.ttl    # RDF (or -f jsonld)
 ```
+
+To try it, run the synthetic worked example in [`examples/`](examples/), which also explains what to look for in the output.
 
 Options: `-f/--format json|okf|turtle|jsonld` (json), `--base-iri` (RDF only), `--crosswalk`, `--iterations` (1000), `--seed` (0), `--flow-sign magnitude|positive_only`,
 `--high` / `--low` percentile thresholds (75 / 25), `--max-neighbors` (8).
