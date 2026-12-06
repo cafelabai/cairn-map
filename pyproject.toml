@@ -3,6 +3,8 @@ name = "cairn-map"
 version = "0.1.0"
 description = "Semantic roles for terms in consolidated hexagonal knowledge maps, grounded in free-list salience"
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [
     { name = "Jeremy F. Price", email = "jfprice@iu.edu" }
 ]
