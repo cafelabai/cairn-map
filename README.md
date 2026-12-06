@@ -63,8 +63,11 @@ Writes an [Open Knowledge Format](https://github.com/GoogleCloudPlatform/knowled
 v0.2 bundle: `index.md`, `log.md`, `semantic-map.md` (every connection with `connection_score`, role and
 per-group signs in its frontmatter), and one `concepts/<term>.md` per term with `salience_score` (Smith's S)
 how the term was written, and links to its neighbors. Each concept opens with an empty **Shared
-understanding** section: cairn-map never writes meaning, so that is left for the groups, and `index.md`
-explains how to edit the bundle by hand. Every document is `status: draft` with no `verified` entry, so
+understanding** section, including two prompts borrowed from [SemanticForge](https://github.com/xiaojialove-DRP/SemanticForge) (Haina, 2026): **Fencing** (when the
+term applies, when it doesn't, and uses the groups don't want) and **Validating** (how the groups would
+recognize an AI system using the term as they mean it). Validating tests an AI system; the OKF
+`verified` field, which cairn-map leaves empty, records who confirmed the document. cairn-map never writes meaning, so that
+is left for the groups, and `index.md` explains how to edit the bundle by hand. Every document is `status: draft` with no `verified` entry, so
 it stays a computed draft until someone reviews it. The directory must be new or empty.
 
 - `salience_score`: Smith's S; null for terms found only in the maps.
@@ -92,9 +95,9 @@ SELECT ?a ?b WHERE { ?c cm:role cm:ContestedAcrossGroups ; cm:endpoint ?x, ?y .
 ## Method
 
 1. **Consolidate** groups' maps into one undirected graph; consensus weight = number of groups drawing a pair.
-2. **Smith's S** per free-list item. Terms only in maps are `dialogically_surfaced`.
-3. **Edge flow**: current-flow betweenness, per connected component. **Neighborhood overlap**
-   (Onnela et al. 2007): |N(i)∩N(j)| / (|N(i)∪N(j)| − 2).
+2. **Smith's S** per free-list item (Smith, 1993; Smith & Borgatti, 1997). Terms only in maps are `dialogically_surfaced`.
+3. **Edge flow**: current-flow betweenness (Brandes & Fleischer, 2005; Newman, 2005), per connected component. **Neighborhood overlap**
+   (Onnela et al., 2007): |N(i)∩N(j)| / (|N(i)∪N(j)| − 2).
 4. **Null model**: permute term labels within each group's own map, re-consolidate, recompute;
    z-scores per pair. Within one map, layout fixes structure — meaning shows up only across groups.
 5. **Roles**, first match wins: `contested_across_groups` / `contested_by_bundling`,
@@ -110,7 +113,7 @@ uv run pytest
 
 cairn-map is developed by the **[Community AI For Education (CAFE) Lab](https://cafelab.ai)** at Indiana University
 Indianapolis (School of Education and Office of Research). It implements the **Model** step of
-*Community-Engaged AI Design*, an approach in which communities help decide how their knowledge is
+*Community-Engaged AI Design* (Price, 2026), an approach in which communities help decide how their knowledge is
 expressed, organized, modeled, governed and evaluated throughout AI development:
 
 1. **Express**: partners author their insights (Insight Stones; Calo et al., 2020).
@@ -125,3 +128,20 @@ transformation that involves interpretive choices, so cairn-map reports what con
 draft until people review it.
 
 Contact: Jeremy F. Price, jfprice@iu.edu
+
+## References
+
+Brandes, U., & Fleischer, D. (2005). Centrality measures based on current flow. In *Proceedings of the 22nd Symposium on Theoretical Aspects of Computer Science (STACS 2005)* (Lecture Notes in Computer Science, Vol. 3404, pp. 533–544). Springer. https://doi.org/10.1007/978-3-540-31856-9_44
+
+Haina, X. (2026). *SemanticForge* [Computer software]. GitHub. https://github.com/xiaojialove-DRP/SemanticForge
+
+Newman, M. E. J. (2005). A measure of betweenness centrality based on random walks. *Social Networks*, *27*(1), 39–54. https://doi.org/10.1016/j.socnet.2004.11.009
+
+Onnela, J.-P., Saramäki, J., Hyvönen, J., Szabó, G., Lazer, D., Kaski, K., Kertész, J., & Barabási, A.-L. (2007). Structure and tie strengths in mobile communication networks. *Proceedings of the National Academy of Sciences*, *104*(18), 7332–7336. https://doi.org/10.1073/pnas.0610245104
+
+Price, J. F. (2026, October 7). *Community-Engaged AI Design for Co-Creating Accountable, Humanizing Intelligent
+Systems*. Engagement Scholarship Consortium Annual Conference, Knoxville, TN.
+
+Smith, J. J. (1993). Using ANTHOPAC 3.5 and a spreadsheet to compute a free-list salience index. *Cultural Anthropology Methods*, *5*(3), 1–3. https://doi.org/10.1177/1525822X9300500301
+
+Smith, J. J., & Borgatti, S. P. (1997). Salience counts—and so does accuracy: Correcting and updating a measure for free-list-item salience. *Journal of Linguistic Anthropology*, *7*(2), 208–209. https://doi.org/10.1525/jlin.1997.7.2.208

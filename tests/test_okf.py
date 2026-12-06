@@ -61,11 +61,16 @@ def test_concept_body_shows_wordings_and_leaves_meaning_to_the_groups(tmp_path):
 
     care, text = _frontmatter(out / "concepts" / "care.md")
     assert care["shared_understanding"] == {"status": "not-written", "authored_by": None}
-    assert text.index("# Shared understanding") < text.index("# As written") < text.index("# Connections")
+    assert text.index("# Shared understanding") < text.index("## Fencing") < text.index("## Validating") \
+        < text.index("# As written") < text.index("# Connections")
+    assert "verified" not in care  # Validating is body text for the groups; cairn-map never verifies
+    assert "_When does “care” apply, and when doesn't it?" in text
     assert "“Caring” (group g3)" in text
     assert "“caring” was merged into this term by the researcher's crosswalk." in text
     assert "named in 2 of 3 lists, written “care”." in text
-    assert "## Reviewing and editing" in (out / "index.md").read_text()
+    index = (out / "index.md").read_text()
+    assert "## Reviewing and editing" in index
+    assert "Haina, X. (2026). *SemanticForge*" in index
 
 
 def test_okf_refuses_non_empty_directory(tmp_path):

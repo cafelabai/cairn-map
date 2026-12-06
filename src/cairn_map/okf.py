@@ -39,6 +39,7 @@ BOUNDARY = (
     "recall. They say nothing about what the term means to the people who placed it. Adjacency in a "
     "facilitation artifact is not proof of a semantic or causal relationship."
 )
+SEMANTICFORGE = "Haina, X. (2026). *SemanticForge* [Computer software]. GitHub. https://github.com/xiaojialove-DRP/SemanticForge"
 
 
 def _y(value):
@@ -214,6 +215,16 @@ def write_okf(out_dir, doc):
         lines = ["# Shared understanding", "",
                  f"_Not yet written. This section is for the groups' own account of what “{title}” means to them, "
                  "with examples, and of where they see it differently._", "",
+                 # "Fencing" and "Validating" are borrowed from SemanticForge's five-layer framework
+                 # (SEMANTICFORGE), asked of the groups rather than generated.
+                 "## Fencing", "",
+                 f"_When does “{title}” apply, and when doesn't it? Include any uses the groups don't want it "
+                 "put to._", "",
+                 "## Validating", "",
+                 f"_If the groups agree to an AI system using “{title}”, how would they recognize that it uses it "
+                 "the way they mean? For example: a question to ask it, an answer that fits, and one that misses. "
+                 "These are tests of an AI system, not of this document; who confirmed this document goes in "
+                 "the `verified` frontmatter._", "",
                  "# As written", "",
                  *_as_written(node, n_lists, variants, projection["merge_sources"]), "",
                  "# Connections", "",
@@ -267,7 +278,12 @@ def write_okf(out_dir, doc):
         "2. Leave the computed fields (`tier`, `salience_score`, and everything in `semantic-map.md`) as "
         "they are. They describe this run's inputs.",
         "3. Record who reviewed a document with a `verified` entry, and log each change in `log.md` under "
-        "a dated heading.",
+        "a dated heading. `verified` confirms the document itself. It is separate from a concept's "
+        "**Validating** subsection, which holds the groups' tests for an AI system that uses the concept.",
+        "",
+        "## Credits", "",
+        "The **Fencing** and **Validating** prompts in each concept are adapted from the five-layer framework "
+        f"of SemanticForge: {SEMANTICFORGE}",
     ]) + "\n", encoding="utf-8")
     (out / "log.md").write_text("\n".join([
         "# Directory Update Log", "",

@@ -200,7 +200,14 @@ stewardship, followed by one footnote per input.
 The body has these sections:
 
 1. **Shared understanding**: an italic placeholder. cairn-map never writes meaning. This is where the
-   groups' account goes when the bundle is edited (see `index.md`).
+   groups' account goes when the bundle is edited (see `index.md`). It ends with two subsections,
+   layers borrowed from [SemanticForge](https://github.com/xiaojialove-DRP/SemanticForge) (Haina, 2026; see
+   [References](#references)), each one italic question:
+   - **Fencing**: when the term applies, when it doesn't, and any uses the groups don't want it put to.
+   - **Validating**: if the groups agree to AI use, how they would recognize an AI system using the
+     term the way they mean it (a question to ask, a fitting answer, a missing one). These test an AI
+     system, not the document. Who confirmed the document goes in the `verified` frontmatter, which
+     cairn-map never writes.
 2. **As written**: the spellings on hexagons and which groups used each one; in how many free-lists
    the term was named, and how it was written there; and, for each merged variant, whether the
    groups' Apiary bundles or the researcher's crosswalk merged it.
@@ -286,7 +293,7 @@ raw edges a group drew needs the JSON.
 
 ### Smith's S
 
-For each free-list *i* of length *L* (non-blank items) and an item at rank *r*, the term earns
+Smith (1993), as corrected by Smith and Borgatti (1997). For each free-list *i* of length *L* (non-blank items) and an item at rank *r*, the term earns
 (*L* − *r* + 1) / *L*. *S* is the sum of those earnings divided by the number of lists. If one list
 names a canonical term twice (after merging), only the better rank counts. *S* is in [0, 1] when ranks
 run from 1 to *L*.
@@ -307,7 +314,7 @@ over **every** free-list term, including terms on no map.
 
 The consolidated graph is undirected, with weight = `n_groups`.
 
-- **Flow**: edge current-flow betweenness (NetworkX, normalized, weighted), computed within each
+- **Flow**: edge current-flow betweenness (Brandes & Fleischer, 2005; Newman, 2005; NetworkX, normalized, weighted), computed within each
   connected component. A component that is a single edge has flow 1.0. With `positive_only`, flow is
   computed on `"+"` links alone, and every other link has flow 0.
 - **Overlap**: |N(a) ∩ N(b)| / (|N(a) ∪ N(b)| − 2) on the full graph, or 0 when the denominator is ≤ 0
@@ -378,3 +385,17 @@ links, not just the capped neighbors), sorted.
    before RDF is published.
 8. **Small maps give unstable roles.** With *n* links, each link moves a percentile by about 100/*n*
    points (≈11 in the worked example).
+
+## References
+
+Brandes, U., & Fleischer, D. (2005). Centrality measures based on current flow. In *Proceedings of the 22nd Symposium on Theoretical Aspects of Computer Science (STACS 2005)* (Lecture Notes in Computer Science, Vol. 3404, pp. 533–544). Springer. https://doi.org/10.1007/978-3-540-31856-9_44
+
+Haina, X. (2026). *SemanticForge* [Computer software]. GitHub. https://github.com/xiaojialove-DRP/SemanticForge
+
+Newman, M. E. J. (2005). A measure of betweenness centrality based on random walks. *Social Networks*, *27*(1), 39–54. https://doi.org/10.1016/j.socnet.2004.11.009
+
+Onnela, J.-P., Saramäki, J., Hyvönen, J., Szabó, G., Lazer, D., Kaski, K., Kertész, J., & Barabási, A.-L. (2007). Structure and tie strengths in mobile communication networks. *Proceedings of the National Academy of Sciences*, *104*(18), 7332–7336. https://doi.org/10.1073/pnas.0610245104
+
+Smith, J. J. (1993). Using ANTHOPAC 3.5 and a spreadsheet to compute a free-list salience index. *Cultural Anthropology Methods*, *5*(3), 1–3. https://doi.org/10.1177/1525822X9300500301
+
+Smith, J. J., & Borgatti, S. P. (1997). Salience counts—and so does accuracy: Correcting and updating a measure for free-list-item salience. *Journal of Linguistic Anthropology*, *7*(2), 208–209. https://doi.org/10.1525/jlin.1997.7.2.208
