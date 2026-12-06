@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "Semantic roles for terms in consolidated hexagonal knowledge maps, grounded in free-list salience"
 readme = "README.md"
 authors = [
-    { email = "jeremy@centrinnovations.com" }
+    { email = "jfprice@iu.edu" }
 ]
 requires-python = ">=3.11"
 dependencies = [
