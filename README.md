@@ -47,6 +47,8 @@ links        every consolidated link (uncapped), same fields, with per-group sig
 groups       each group's map as drawn: canonical edges, each with the raw edges it came from
 ```
 
+Every field in every format is specified in [`docs/output-spec.md`](docs/output-spec.md).
+
 Every neighbor lists the `groups` that drew it, so any consolidated link can be traced back to
 the maps in `groups`. Roles describe the merged graph only; within a single map, structure is
 fixed by tile layout, so no per-group flow or overlap is reported.
