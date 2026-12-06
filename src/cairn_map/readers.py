@@ -93,6 +93,25 @@ def read_crosswalk_csv(path):
             for r in _rows(path, ["term", "canonical"])}
 
 
+def merge_crosswalks(bundles, extra):
+    """Add a researcher's crosswalk to Apiary's bundle decisions.
+
+    Bundles win wherever they cover a term; the extra entries only fill in terms the
+    bundles say nothing about (in practice, free-list wordings). A target that Apiary
+    itself remapped or rejected follows Apiary's decision.
+    -> (crosswalk, sources {term: "apiary_bundles" | "crosswalk"}, overridden [{term, bundle, crosswalk}])
+    """
+    merged, sources, overridden = dict(bundles), dict.fromkeys(bundles, "apiary_bundles"), []
+    for term, target in extra.items():
+        if term in bundles:
+            if bundles[term] != target:
+                overridden.append({"term": term, "bundle": bundles[term], "crosswalk": target})
+            continue
+        merged[term] = None if target is None else bundles.get(target, target)
+        sources[term] = "crosswalk"
+    return merged, sources, overridden
+
+
 def read_freelists(path):
     """participant_id, rank, item — rank 1 = first recalled."""
     lists = {}

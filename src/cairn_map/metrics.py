@@ -208,7 +208,8 @@ PROJECTION_STATEMENT = (
 
 def projection(edges, crosswalk, lists, sources, pairs, s, graph_terms, meta, flow_sign, hidden):
     """What consolidation dropped or changed, so the transformation stays inspectable."""
-    merged, dropped = {}, set()
+    merged, dropped, decided_by = {}, set(), {}
+    merge_from = meta.get("merge_sources", {})
 
     def seen(term):
         f, c = fingerprint_term(term), canonical(term, crosswalk)
@@ -216,6 +217,8 @@ def projection(edges, crosswalk, lists, sources, pairs, s, graph_terms, meta, fl
             dropped.add(f)
         elif c != f:
             merged.setdefault(c, set()).add(f)
+        if c != f:  # who decided this merge or drop: the group process (Apiary) or the researcher (crosswalk)
+            decided_by[f] = merge_from.get(f, "crosswalk")
         return c
 
     edges_dropped = {"rejected_term": 0, "self_loop_after_merge": 0}
@@ -246,6 +249,8 @@ def projection(edges, crosswalk, lists, sources, pairs, s, graph_terms, meta, fl
         "merged_variants": ("applied before export; not recoverable" if meta.get("merges_upstream")
                             else {c: sorted(v) for c, v in sorted(merged.items())}),
         "dropped_terms": sorted(dropped),
+        "merge_sources": dict(sorted(decided_by.items())),
+        "crosswalk_overridden": meta.get("crosswalk_overridden", []),
         "edges_dropped": edges_dropped,
         "edges_collapsed_within_group": sum(len(v) - 1 for g in sources.values() for v in g.values()),
         "edges_excluded_from_flow": (sum(sign_of(d) != "+" for d in pairs.values())

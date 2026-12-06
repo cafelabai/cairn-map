@@ -20,7 +20,8 @@ def main(argv=None):
     src = p.add_mutually_exclusive_group(required=True)
     src.add_argument("--hive", help="Apiary Hive provenance export (.json)")
     src.add_argument("--edges", help="edge list CSV: group_id,from,to[,sign]")
-    p.add_argument("--crosswalk", help="with --edges: CSV term,canonical (blank canonical drops the term)")
+    p.add_argument("--crosswalk", help="CSV term,canonical (blank canonical drops the term); with --hive, "
+                                       "Apiary's bundle decisions win and this fills in the rest, e.g. free-list wordings")
     p.add_argument("--freelists", required=True, help="free-list CSV: participant_id,rank,item")
     p.add_argument("-f", "--format", choices=["json", "okf", "turtle", "jsonld"], default="json",
                    help="json (default); okf: Open Knowledge Format bundle (-o is a new or empty directory); "
@@ -35,8 +36,6 @@ def main(argv=None):
     p.add_argument("--low", type=float, default=25, help="low percentile threshold (default 25)")
     p.add_argument("--max-neighbors", type=int, default=8)
     args = p.parse_args(argv)
-    if args.crosswalk and not args.edges:
-        p.error("--crosswalk goes with --edges (a hive export carries its own bundles)")
     if args.format == "okf" and not args.output:
         p.error("--format okf needs -o DIR")
 
@@ -44,8 +43,12 @@ def main(argv=None):
         if args.hive:
             edges, crosswalk, meta = readers.read_provenance(args.hive)
         else:
-            edges, meta = readers.read_edges_csv(args.edges)
-            crosswalk = readers.read_crosswalk_csv(args.crosswalk) if args.crosswalk else {}
+            (edges, meta), crosswalk = readers.read_edges_csv(args.edges), {}
+        extra = readers.read_crosswalk_csv(args.crosswalk) if args.crosswalk else {}
+        crosswalk, meta["merge_sources"], meta["crosswalk_overridden"] = readers.merge_crosswalks(crosswalk, extra)
+        for o in meta["crosswalk_overridden"]:
+            print(f"warning: crosswalk maps {o['term']!r} to {o['crosswalk']!r}, but Apiary's bundles map it to "
+                  f"{o['bundle']!r}; keeping Apiary's decision", file=sys.stderr)
         lists = readers.read_freelists(args.freelists)
         params = {"iterations": args.iterations, "seed": args.seed, "flow_sign": args.flow_sign,
                   "high_pct": args.high, "low_pct": args.low, "max_neighbors": args.max_neighbors}

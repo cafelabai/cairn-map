@@ -147,3 +147,35 @@ def test_per_group_maps_trace_back_to_what_was_drawn():
                                 {"from": "trust", "to": "care", "sign": "-"}]
     trust = next(n for n in out["nodes"] if n["term"] == "trust")
     assert trust["neighbors"][0]["groups"] == ["g1", "g2"]
+
+
+def test_merge_crosswalks_bundles_win_and_targets_follow_apiary():
+    bundles = {"listening": "listen", "power": None}
+    extra = {"active listening": "listening", "caring": "care", "power": "control", "listening": "listen"}
+    merged, sources, overridden = readers.merge_crosswalks(bundles, extra)
+    assert merged["active listening"] == "listen"  # target "listening" follows Apiary's merge
+    assert merged["caring"] == "care" and merged["power"] is None
+    assert sources == {"listening": "apiary_bundles", "power": "apiary_bundles",
+                       "active listening": "crosswalk", "caring": "crosswalk"}
+    assert overridden == [{"term": "power", "bundle": None, "crosswalk": "control"}]  # same value: no conflict
+
+
+def test_hive_with_crosswalk_maps_freelist_wording(tmp_path, capsys):
+    hive = _provenance(tmp_path, [
+        {"anchor": "listen", "label": "", "members": ["listen", "Listening"], "decision": "accept"},
+        {"anchor": "power", "members": ["power"], "decision": "reject"},
+    ], [{"from": a, "to": b, "effect": s, "contributor_id": g} for g, a, b, s in [*EDGES, ("g2", "trust", "Listening", 1)]])
+    (tmp_path / "xw.csv").write_text("term,canonical\nactive listening,listening\nPower,control\n")
+    (tmp_path / "lists.csv").write_text(
+        "participant_id,rank,item\np1,1,active listening\np1,2,trust\np2,1,trust\np2,2,Listening\n")
+    out = tmp_path / "out.json"
+    cairn_map.main(["--hive", str(hive), "--crosswalk", str(tmp_path / "xw.csv"),
+                    "--freelists", str(tmp_path / "lists.csv"), "-o", str(out), "--iterations", "5"])
+    doc = json.loads(out.read_text())
+    listen = next(n for n in doc["nodes"] if n["term"] == "listen")
+    assert listen["smith_s"] == pytest.approx((1 + 1 / 2) / 2)  # both wordings now count for listen
+    proj = doc["run"]["projection"]
+    assert proj["merge_sources"] == {"active listening": "crosswalk", "listening": "apiary_bundles",
+                                     "power": "apiary_bundles"}
+    assert proj["crosswalk_overridden"] == [{"term": "power", "bundle": None, "crosswalk": "control"}]
+    assert "keeping Apiary's decision" in capsys.readouterr().err
