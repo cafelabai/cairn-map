@@ -25,4 +25,6 @@ def test_worked_example_matches_its_readme(tmp_path):
     assert roles[frozenset(("kin", "listen"))] == "local_anchor"
     assert roles[frozenset(("care", "listen"))] == "peripheral_link"
     assert "trust" in nodes["kin"]["absences"]
+    assert nodes["kin"]["n_lists"] == 0
+    assert nodes["listen"]["written_as"]["hexagons"]["C"] == ["Listening"]
     assert doc["run"]["projection"]["merged_variants"] == {"listen": ["listening"]}

@@ -1,6 +1,7 @@
 """Consolidated-graph metrics: Smith's S, edge flow, neighborhood overlap, null model, roles."""
 
 import random
+from collections import Counter
 from statistics import mean, pstdev
 
 import networkx as nx
@@ -319,6 +320,21 @@ def run(edges, crosswalk, lists, *, meta=None, n_iter=1000, seed=0, flow_sign="m
         neighbors[a].append({"term": b, **entry, "_flow": flow[pair]})
         neighbors[b].append({"term": a, **entry, "_flow": flow[pair]})
 
+    # How each term was actually written: per group on hexagons (edges that survived), and by list in free-lists.
+    hexagons = {t: {} for t in tier}
+    for g, group_pairs in sources.items():
+        for drawn in group_pairs.values():
+            for e in drawn:
+                for w in (e["from"], e["to"]):
+                    hexagons[canonical(w, crosswalk)].setdefault(g, set()).add(w)
+    spellings, n_lists = {t: Counter() for t in tier}, Counter()
+    for items in lists.values():
+        in_list = {item.strip(): canonical(item, crosswalk) for _, item in items}
+        spellings_here = {(c, w) for w, c in in_list.items() if c in spellings}
+        for c, w in spellings_here:
+            spellings[c][w] += 1
+        n_lists.update({c for c, _ in spellings_here})
+
     nodes, hidden = [], 0
     for term in sorted(tier):
         ranked = sorted(neighbors[term], key=lambda n: (ROLES.index(n["role"]), -n["_flow"], n["term"]))
@@ -328,6 +344,9 @@ def run(edges, crosswalk, lists, *, meta=None, n_iter=1000, seed=0, flow_sign="m
             "term": term,
             "tier": tier[term],
             "smith_s": round(s[term], 4) if term in s else None,
+            "n_lists": n_lists[term],
+            "written_as": {"hexagons": {g: sorted(w) for g, w in sorted(hexagons[term].items())},
+                           "free_lists": dict(sorted(spellings[term].items()))},
             "neighbors": [{k: v for k, v in n.items() if k != "_flow"} for n in ranked[:max_neighbors]],
             "absences": [t for t in high_s_terms if t != term and t not in linked],
         })

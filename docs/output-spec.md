@@ -100,6 +100,8 @@ One entry per term that appears in at least one link, sorted by `term`.
 | `term` | string | Canonical fingerprint. |
 | `tier` | string | `widely_recalled`, `established_practice`, `emergent_or_niche` or `dialogically_surfaced`. See [Tiers](#tiers). |
 | `smith_s` | number \| null | Smith's S, rounded to 4 places. `null` for terms in no free-list. |
+| `n_lists` | int | Free-lists that name the term in any wording. `0` for `dialogically_surfaced` terms. |
+| `written_as` | object | How the term was actually written. `hexagons`: `{group_id: [spellings]}` from the edges that survived consolidation. `free_lists`: `{spelling: number of lists using it}`. Spellings are trimmed but otherwise as written; merged variants appear under the term they were merged into. |
 | `neighbors` | object[] | At most `max_neighbors` [link entries](#link-entry) with `term` (the other end) instead of `source`/`target`. Sorted by role precedence, then flow (descending), then term. |
 | `absences` | string[] | Widely recalled terms not linked to this one, sorted. May include free-list-only terms, which have no node. |
 
@@ -142,7 +144,7 @@ An [OKF v0.2](https://github.com/GoogleCloudPlatform/knowledge-catalog/blob/main
 
 ```text
 DIR/
-  index.md          okf_version "0.2"; links to the map and every concept
+  index.md          okf_version "0.2"; links to the map and every concept; how to review and edit
   log.md            "# Directory Update Log": one Creation entry dated run_at
   semantic-map.md   full connection registry, projection, parameters
   concepts/<slug>.md  one per node
@@ -193,11 +195,21 @@ stewardship, followed by one footnote per input.
 | `sources` | `[{"id": "semantic-map", "resource": "/semantic-map.md", ...}]` |
 | `tier` | As in JSON. |
 | `salience_score` | `{"value": smith_s, "method": "smith-s", "status": "computed" \| "not-in-free-lists"}` |
+| `shared_understanding` | `{"status": "not-written", "authored_by": null}`. People who edit the bundle set it to `"written"` and say whose words they are. |
 
-The body has these sections: Context; Connections (**every** link to this term, not capped, in
-semantic-map order); Absences (only if there are any; free-list-only terms are plain text because they
-have no concept document); and Interpretation boundary (a fixed paragraph saying that adjacency is not
-proof of a semantic or causal relationship).
+The body has these sections:
+
+1. **Shared understanding**: an italic placeholder. cairn-map never writes meaning. This is where the
+   groups' account goes when the bundle is edited (see `index.md`).
+2. **As written**: the spellings on hexagons and which groups used each one; in how many free-lists
+   the term was named, and how it was written there; and, for each merged variant, whether the
+   groups' Apiary bundles or the researcher's crosswalk merged it.
+3. **Connections**: **every** link to this term, not capped, in semantic-map order.
+4. **Absences**: only if there are any. Free-list-only terms are plain text because they have no
+   concept document.
+5. **Interpretation boundary**: a fixed paragraph saying that adjacency is not proof of a semantic or
+   causal relationship. It is repeated in every concept so the caveat stays with the text when a
+   single document is read or retrieved on its own.
 
 ## RDF (`-f turtle`, `-f jsonld`)
 
@@ -263,7 +275,9 @@ literals become `{"@value": <object>, "@type": "@json"}`.
 | Capped, ranked neighbor lists | ✓ | — | — |
 | Each group's map as drawn (`groups`, `drawn_as`) | ✓ | — | — |
 | Display names, merged variants as labels | — | ✓ (titles) | ✓ |
+| How terms were written (per-group spellings, free-list wordings) | ✓ | ✓ | merged variants only (`skos:altLabel`) |
 | Readable prose, interpretation boundary, `status: draft` | — | ✓ | — |
+| A place for the groups' shared understanding | — | ✓ | — |
 
 JSON is the complete record. OKF and RDF drop the per-group maps, so tracing a connection back to the
 raw edges a group drew needs the JSON.
@@ -355,8 +369,8 @@ links, not just the capped neighbors), sorted.
 2. **JSON records input paths as typed**, which can include local folder names. OKF and RDF keep only
    file names. Check `run.inputs[].path` before sharing JSON.
 3. **No disclosure, consent or governance fields.** No format can mark a term, group or connection as
-   restricted, or record who may see or reuse the output. The draft status is the only stewardship
-   signal in the data.
+   restricted, or record who may see or reuse the output. The draft status and the OKF
+   `shared_understanding` status are the only stewardship signals in the data.
 4. **`merged_variants` has two types** (an object, or a string for older hive exports).
 5. **Free-list ranks are not validated.** Ranks outside 1…*L* give *S* outside [0, 1].
 6. **Reserved fields** (`notes`, `border_notes`) are always empty until Apiary exports border notes.

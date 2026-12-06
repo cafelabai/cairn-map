@@ -82,6 +82,27 @@ def _signs(group_signs):
     return ", ".join(f"{g} {SIGN_TEXT[s]}" for g, s in group_signs.items())
 
 
+def _as_written(node, n_lists, variants, merge_sources):
+    """Bullets on how a term was actually written, and who merged other wordings into it."""
+    groups_by_spelling = {}
+    for g, spellings in node["written_as"]["hexagons"].items():
+        for w in spellings:
+            groups_by_spelling.setdefault(w, []).append(g)
+    lines = ["* On hexagons: " + "; ".join(
+        f"“{w}” ({'group' if len(gs) == 1 else 'groups'} {', '.join(gs)})"
+        for w, gs in sorted(groups_by_spelling.items())) + "."]
+    in_lists = node["written_as"]["free_lists"]
+    if in_lists:
+        written = ", ".join(f"“{w}”" + (f" in {k}" if len(in_lists) > 1 else "") for w, k in in_lists.items())
+        lines.append(f"* In free-lists: named in {node['n_lists']} of {n_lists} lists, written {written}.")
+    else:
+        lines.append(f"* In free-lists: in none of the {n_lists} lists.")
+    for v in variants.get(node["term"], []):
+        who = "the groups' Apiary bundles" if merge_sources.get(v) == "apiary_bundles" else "the researcher's crosswalk"
+        lines.append(f"* “{v}” was merged into this term by {who}.")
+    return lines
+
+
 def write_okf(out_dir, doc):
     out = Path(out_dir)
     if out.exists() and any(out.iterdir()):
@@ -184,16 +205,20 @@ def write_okf(out_dir, doc):
 
     # --- concepts/<slug>.md ------------------------------------------------------
     map_source = [{"id": "semantic-map", "resource": "/semantic-map.md", "title": "Semantic map"}]
+    variants = projection["merged_variants"] if isinstance(projection["merged_variants"], dict) else {}
     descriptions = {}
     for term, node in nodes.items():
         title = name[term]
         descriptions[term] = f"“{title}” in the consolidated semantic map: {TIER_TEXT[node['tier']]}."
         mine = sorted((l for l in links if term in (l["source"], l["target"])), key=order)
-        lines = ["# Context", "",
-                 f"{title} is {TIER_TEXT[node['tier']]}."
-                 + (f" Its Smith's S is {node['smith_s']} across {n_lists} free-lists." if node["smith_s"] is not None else "")
-                 + "[^semantic-map]", "",
-                 "# Connections", ""]
+        lines = ["# Shared understanding", "",
+                 f"_Not yet written. This section is for the groups' own account of what “{title}” means to them, "
+                 "with examples, and of where they see it differently._", "",
+                 "# As written", "",
+                 *_as_written(node, n_lists, variants, projection["merge_sources"]), "",
+                 "# Connections", "",
+                 "Terms the groups placed on adjacent hexagons, and how the merged map classifies each "
+                 "connection.[^semantic-map]", ""]
         for l in mine:
             other = l["target"] if l["source"] == term else l["source"]
             line = (f"* {ref(other)} - {ROLE_TEXT[l['role']]}; placed adjacent by {l['n_groups']} of {n_groups} "
@@ -218,6 +243,7 @@ def write_okf(out_dir, doc):
             "tier": node["tier"],
             "salience_score": {"value": node["smith_s"], "method": "smith-s",
                                "status": "computed" if node["smith_s"] is not None else "not-in-free-lists"},
+            "shared_understanding": {"status": "not-written", "authored_by": None},
         }) + "\n" + "\n".join(lines) + "\n", encoding="utf-8")
 
     # --- index.md, log.md ------------------------------------------------------------
@@ -230,6 +256,18 @@ def write_okf(out_dir, doc):
         f"* [Semantic map](semantic-map.md) - {map_description}", "",
         "## Concepts", "",
         *[f"* [{name[t]}](concepts/{slug[t]}.md) - {descriptions[t]}" for t in sorted(nodes)],
+        "",
+        "## Reviewing and editing", "",
+        "This bundle is meant to be edited by hand. cairn-map never changes it, and a later cairn-map run "
+        "writes a new bundle without these edits.", "",
+        "1. Write the groups' account of a concept under **Shared understanding**, in their words where "
+        "possible. Then set that concept's `shared_understanding` frontmatter to "
+        '`{"status": "written", "authored_by": "..."}`, saying whose words they are: the groups\', a '
+        "facilitator's summary, or an AI draft for the groups to revise.",
+        "2. Leave the computed fields (`tier`, `salience_score`, and everything in `semantic-map.md`) as "
+        "they are. They describe this run's inputs.",
+        "3. Record who reviewed a document with a `verified` entry, and log each change in `log.md` under "
+        "a dated heading.",
     ]) + "\n", encoding="utf-8")
     (out / "log.md").write_text("\n".join([
         "# Directory Update Log", "",

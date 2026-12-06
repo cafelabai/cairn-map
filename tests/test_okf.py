@@ -52,6 +52,22 @@ def test_okf_bundle_is_valid_and_complete(tmp_path):
     assert "[care](/concepts/care.md)" in text
 
 
+def test_concept_body_shows_wordings_and_leaves_meaning_to_the_groups(tmp_path):
+    out, doc = _bundle(tmp_path)
+    care_node = next(n for n in doc["nodes"] if n["term"] == "care")
+    assert care_node["n_lists"] == 2
+    assert care_node["written_as"]["hexagons"]["g3"] == ["Caring", "care"]
+    assert care_node["written_as"]["free_lists"] == {"care": 2}
+
+    care, text = _frontmatter(out / "concepts" / "care.md")
+    assert care["shared_understanding"] == {"status": "not-written", "authored_by": None}
+    assert text.index("# Shared understanding") < text.index("# As written") < text.index("# Connections")
+    assert "“Caring” (group g3)" in text
+    assert "“caring” was merged into this term by the researcher's crosswalk." in text
+    assert "named in 2 of 3 lists, written “care”." in text
+    assert "## Reviewing and editing" in (out / "index.md").read_text()
+
+
 def test_okf_refuses_non_empty_directory(tmp_path):
     (tmp_path / "okf").mkdir()
     (tmp_path / "okf" / "keep.md").write_text("mine")

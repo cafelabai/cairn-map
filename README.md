@@ -42,7 +42,7 @@ or from the crosswalk (the researcher), and `crosswalk_overridden` lists entries
 run          inputs (sha256), params, counts
   projection what merging the groups' maps dropped or changed: direction, ignored weights,
              merged variants, dropped terms and edges, collapsed free-list items, hidden neighbors
-nodes        per term: tier, Smith's S, ranked neighbors (role, sign, votes, groups, flow, overlap, z), absences
+nodes        per term: tier, Smith's S, how it was written, ranked neighbors (role, sign, votes, groups, flow, overlap, z), absences
 links        every consolidated link (uncapped), same fields, with per-group signs
 groups       each group's map as drawn: canonical edges, each with the raw edges it came from
 ```
@@ -60,8 +60,10 @@ fixed by tile layout, so no per-group flow or overlap is reported.
 Writes an [Open Knowledge Format](https://github.com/GoogleCloudPlatform/knowledge-catalog/blob/main/okf/SPEC.md)
 v0.2 bundle: `index.md`, `log.md`, `semantic-map.md` (every connection with `connection_score`, role and
 per-group signs in its frontmatter), and one `concepts/<term>.md` per term with `salience_score` (Smith's S)
-and links to its neighbors. Every document is `status: draft` with no `verified` entry, so it stays a
-computed draft until someone reviews it. The directory must be new or empty.
+how the term was written, and links to its neighbors. Each concept opens with an empty **Shared
+understanding** section: cairn-map never writes meaning, so that is left for the groups, and `index.md`
+explains how to edit the bundle by hand. Every document is `status: draft` with no `verified` entry, so
+it stays a computed draft until someone reviews it. The directory must be new or empty.
 
 - `salience_score`: Smith's S; null for terms found only in the maps.
 - `connection_score`: share of groups that placed the two terms on adjacent hexagons.
