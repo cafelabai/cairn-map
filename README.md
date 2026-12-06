@@ -99,3 +99,22 @@ SELECT ?a ?b WHERE { ?c cm:role cm:ContestedAcrossGroups ; cm:endpoint ?x, ?y .
 ```bash
 uv run pytest
 ```
+
+## About
+
+cairn-map is developed by the **[Community AI For Education (CAFE) Lab](https://cafelab.ai)** at Indiana University
+Indianapolis (School of Education and Office of Research). It implements the **Model** step of
+*Community-Engaged AI Design*, an approach in which communities help decide how their knowledge is
+expressed, organized, modeled, governed and evaluated throughout AI development:
+
+1. **Express**: partners author their insights (Insight Stones; Calo et al., 2020).
+2. **Aggregate & relate**: groups arrange the insights on hexagonal maps.
+3. **Model**: cairn-map consolidates the maps and free-lists into weighted concepts and connections.
+4. **Register**: the results are recorded in Open Knowledge Format, with provenance, status and use boundaries.
+
+Communities can revise, restrict or withdraw what they contributed at every step. Each step is a
+transformation that involves interpretive choices, so cairn-map reports what consolidation changed
+(the projection block), records which groups drew every connection, and marks every output as a
+draft until people review it.
+
+Contact: Jeremy F. Price, jfprice@iu.edu
