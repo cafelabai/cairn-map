@@ -30,9 +30,9 @@ Options: `-f/--format json|okf|turtle|jsonld` (json), `--base-iri` (RDF only), `
 | File | Columns | Notes |
 |---|---|---|
 | edges | `group_id, from, to[, sign]` | One row per tile adjacency. `sign`: `+`/`-`/`1`/`-1`; blank = unlabeled. Undirected. |
-| crosswalk (optional) | `term, canonical` | Merges variants. Blank `canonical` drops the term. Works with either source; with a hive export, Apiary's bundle decisions win and the crosswalk fills in the rest, typically free-list wordings. |
+| crosswalk (optional) | `term, canonical` | Merges variants. Blank `canonical` drops the term. Works with either source; with a hive export, [Apiary](https://github.com/CEnTRInnovations/apiary)'s bundle decisions win and the crosswalk fills in the rest, typically free-list wordings. |
 | free-lists | `participant_id, rank, item` | Rank 1 = first recalled. |
-| hive export | Apiary Hive `apiary-hive-provenance` JSON | Replaces the edges file: uses `raw_edges` and bundle decisions. |
+| hive export | [Apiary Hive](https://github.com/CEnTRInnovations/apiary-hive) `apiary-hive-provenance` JSON | Replaces the edges file: uses `raw_edges` and bundle decisions. |
 
 All terms are matched case- and whitespace-insensitively (NFKC, lowercased). The projection's
 `merge_sources` records whether each merge or drop came from Apiary's bundles (the group process)
@@ -114,7 +114,8 @@ Indianapolis (School of Education and Office of Research). It implements the **M
 expressed, organized, modeled, governed and evaluated throughout AI development:
 
 1. **Express**: partners author their insights (Insight Stones; Calo et al., 2020).
-2. **Aggregate & relate**: groups arrange the insights on hexagonal maps.
+2. **Aggregate & relate**: groups arrange the insights on hexagonal maps in [Apiary](https://github.com/CEnTRInnovations/apiary), the sensemaking
+   canvas, and [Apiary Hive](https://github.com/CEnTRInnovations/apiary-hive) aggregates the groups' exported `.bee` files.
 3. **Model**: cairn-map consolidates the maps and free-lists into weighted concepts and connections.
 4. **Register**: the results are recorded in Open Knowledge Format, with provenance, status and use boundaries.
 

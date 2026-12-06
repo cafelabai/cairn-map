@@ -21,8 +21,8 @@ Examples below come from the synthetic worked example in [`examples/`](../exampl
 ## Shared conventions
 
 **Term identity.** Every term is reduced to a *fingerprint*: Unicode NFKC, lowercased, runs of
-whitespace collapsed to one space, trimmed. This is the same rule Apiary Hive uses. A crosswalk or an
-Apiary bundle then maps fingerprints to a *canonical term*, or to nothing (the term is dropped). In
+whitespace collapsed to one space, trimmed. This is the same rule [Apiary Hive](https://github.com/CEnTRInnovations/apiary-hive) uses. A crosswalk or an
+[Apiary](https://github.com/CEnTRInnovations/apiary) bundle then maps fingerprints to a *canonical term*, or to nothing (the term is dropped). In
 JSON, every `term`, `source`, `target`, `from` and `to` is a canonical fingerprint. Only
 `groups[].edges[].drawn_as` keeps what participants actually wrote.
 
