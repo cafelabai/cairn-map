@@ -1,0 +1,51 @@
+site_name: cairn-map
+site_description: The Model step of Community-Engaged AI Design, from the CAFE Lab at IU Indianapolis
+site_url: https://cafelabai.github.io/cairn-map/
+repo_url: https://github.com/cafelabai/cairn-map
+edit_uri: edit/main/docs/
+
+theme:
+  name: material
+  logo: logo.png
+  favicon: logo.png
+  features:
+    - content.code.copy
+    - navigation.sections
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: deep purple
+      toggle: {icon: material/weather-night, name: Dark mode}
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: deep purple
+      toggle: {icon: material/weather-sunny, name: Light mode}
+
+nav:
+  - Home: index.md
+  - Worked example: examples.md
+  - Output specification: output-spec.md
+  - Python API: reference.md
+
+exclude_docs: hooks.py
+hooks: [docs/hooks.py]
+
+plugins:
+  - search
+  - include-markdown
+  - mkdocstrings:
+      handlers:
+        python:
+          paths: [src]
+          options: {heading_level: 3, show_root_toc_entry: false}
+
+markdown_extensions:
+  - tables
+  - admonition
+  - pymdownx.superfences
+  - toc:
+      permalink: true
+      slugify: !!python/object/apply:pymdownx.slugs.slugify {kwds: {case: lower}}  # GitHub-style anchors, so links in output-spec.md work on both
+
+validation:
+  links: {not_found: warn, absolute_links: info, unrecognized_links: warn}

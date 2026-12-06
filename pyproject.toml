@@ -27,3 +27,8 @@ dev = [
     "pyyaml>=6.0.4",
     "rdflib>=7.6.0",
 ]
+docs = [
+    "mkdocs-include-markdown-plugin>=7.3.2",
+    "mkdocs-material>=9.8.2",
+    "mkdocstrings[python]>=1.0.8",
+]

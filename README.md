@@ -4,6 +4,8 @@
 
 # cairn-map
 
+[![License: MIT](https://img.shields.io/github/license/cafelabai/cairn-map)](LICENSE)
+
 Reads hexagonal knowledge maps drawn by several groups plus free-lists from
 participants, and writes each term's salience tier and each link's role (consensus,
 bridge, contested, …), with null-model z-scores, as JSON, an Open Knowledge Format
